@@ -15,9 +15,8 @@
 # ---------------------------------------------------------------------------
 
 services:
-  # The repository's HTTP surface. `--host 0.0.0.0` is an explicit opt-in:
-  # the CLI binds loopback by default, but a published container port only
-  # reaches the container's external interface.
+  # The repository's HTTP surface. It is bound and published on loopback only;
+  # publishing to all host interfaces would expose shell execution routes.
   serve-intel:
     build:
       context: .
@@ -25,9 +24,9 @@ services:
     image: zylcode-dev:local
     command: >
       bash -lc "cargo run -p zylcode-cli -- serve-intel
-                --host 0.0.0.0 --port 17630"
+                --host 127.0.0.1 --port 17630"
     ports:
-      - "17630:17630"
+      - "127.0.0.1:17630:17630"
     volumes:
       - .:/workspace
       - serve-target:/workspace/target
