@@ -1,0 +1,22 @@
+[
+  {"id":"impact-001","change":{"kind":"file","value":"src/scene01.ts"},"direct":["src/scene01.ts"],"transitive":["src/consumer01.ts","src/app01.ts"],"tests":["src/scene01.test.ts"],"must_not_claim":["src/unrelated01.ts"]},
+  {"id":"impact-002","change":{"kind":"file","value":"src/scene02.ts"},"direct":["src/scene02.ts"],"transitive":["src/consumer02.ts","src/app02.ts"],"tests":["src/scene02.test.ts"],"must_not_claim":["src/unrelated02.ts"]},
+  {"id":"impact-003","change":{"kind":"file","value":"src/scene03.ts"},"direct":["src/scene03.ts"],"transitive":["src/consumer03.ts","src/app03.ts"],"tests":["src/scene03.test.ts"],"must_not_claim":["src/unrelated03.ts"]},
+  {"id":"impact-004","change":{"kind":"file","value":"src/scene04.ts"},"direct":["src/scene04.ts"],"transitive":["src/consumer04.ts","src/app04.ts"],"tests":["src/scene04.test.ts"],"must_not_claim":["src/unrelated04.ts"]},
+  {"id":"impact-005","change":{"kind":"file","value":"src/scene05.ts"},"direct":["src/scene05.ts"],"transitive":["src/consumer05.ts","src/app05.ts"],"tests":["src/scene05.test.ts"],"must_not_claim":["src/unrelated05.ts"]},
+  {"id":"impact-006","change":{"kind":"file","value":"src/scene06.ts"},"direct":["src/scene06.ts"],"transitive":["src/consumer06.ts","src/app06.ts"],"tests":["src/scene06.test.ts"],"must_not_claim":["src/unrelated06.ts"]},
+  {"id":"impact-007","change":{"kind":"file","value":"src/scene07.ts"},"direct":["src/scene07.ts"],"transitive":["src/consumer07.ts","src/app07.ts"],"tests":["src/scene07.test.ts"],"must_not_claim":["src/unrelated07.ts"]},
+  {"id":"impact-008","change":{"kind":"file","value":"src/scene08.ts"},"direct":["src/scene08.ts"],"transitive":["src/consumer08.ts","src/app08.ts"],"tests":["src/scene08.test.ts"],"must_not_claim":["src/unrelated08.ts"]},
+  {"id":"impact-009","change":{"kind":"file","value":"src/scene09.ts"},"direct":["src/scene09.ts"],"transitive":["src/consumer09.ts","src/app09.ts"],"tests":["src/scene09.test.ts"],"must_not_claim":["src/unrelated09.ts"]},
+  {"id":"impact-010","change":{"kind":"file","value":"src/scene10.ts"},"direct":["src/scene10.ts"],"transitive":["src/consumer10.ts","src/app10.ts"],"tests":["src/scene10.test.ts"],"must_not_claim":["src/unrelated10.ts"]},
+  {"id":"impact-011","change":{"kind":"file","value":"src/scene11.ts"},"direct":["src/scene11.ts"],"transitive":["src/consumer11.ts","src/app11.ts"],"tests":["src/scene11.test.ts"],"must_not_claim":["src/unrelated11.ts"]},
+  {"id":"impact-012","change":{"kind":"file","value":"src/scene12.ts"},"direct":["src/scene12.ts"],"transitive":["src/consumer12.ts","src/app12.ts"],"tests":["src/scene12.test.ts"],"must_not_claim":["src/unrelated12.ts"]},
+  {"id":"impact-013","change":{"kind":"file","value":"src/scene13.ts"},"direct":["src/scene13.ts"],"transitive":["src/consumer13.ts","src/app13.ts"],"tests":["src/scene13.test.ts"],"must_not_claim":["src/unrelated13.ts"]},
+  {"id":"impact-014","change":{"kind":"file","value":"src/scene14.ts"},"direct":["src/scene14.ts"],"transitive":["src/consumer14.ts","src/app14.ts"],"tests":["src/scene14.test.ts"],"must_not_claim":["src/unrelated14.ts"]},
+  {"id":"impact-015","change":{"kind":"file","value":"src/scene15.ts"},"direct":["src/scene15.ts"],"transitive":["src/consumer15.ts","src/app15.ts"],"tests":["src/scene15.test.ts"],"must_not_claim":["src/unrelated15.ts"]},
+  {"id":"impact-016","change":{"kind":"file","value":"src/scene16.ts"},"direct":["src/scene16.ts"],"transitive":["src/consumer16.ts","src/app16.ts"],"tests":["src/scene16.test.ts"],"must_not_claim":["src/unrelated16.ts"]},
+  {"id":"impact-017","change":{"kind":"file","value":"src/scene17.ts"},"direct":["src/scene17.ts"],"transitive":["src/consumer17.ts","src/app17.ts"],"tests":["src/scene17.test.ts"],"must_not_claim":["src/unrelated17.ts"]},
+  {"id":"impact-018","change":{"kind":"file","value":"src/scene18.ts"},"direct":["src/scene18.ts"],"transitive":["src/consumer18.ts","src/app18.ts"],"tests":["src/scene18.test.ts"],"must_not_claim":["src/unrelated18.ts"]},
+  {"id":"impact-019","change":{"kind":"file","value":"src/scene19.ts"},"direct":["src/scene19.ts"],"transitive":["src/consumer19.ts","src/app19.ts"],"tests":["src/scene19.test.ts"],"must_not_claim":["src/unrelated19.ts"]},
+  {"id":"impact-020","change":{"kind":"file","value":"src/scene20.ts"},"direct":["src/scene20.ts"],"transitive":["src/consumer20.ts","src/app20.ts"],"tests":["src/scene20.test.ts"],"must_not_claim":["src/unrelated20.ts"]}
+]

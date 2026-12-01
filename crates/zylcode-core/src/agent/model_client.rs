@@ -184,9 +184,24 @@ pub fn repository_context_block(citations: &[String]) -> Option<String> {
 }
 
 /// Prepend the repository block to `prompt`, when there is one.
-pub(super) fn with_repository_context(prompt: &str, citations: &[String]) -> String {
-    match repository_context_block(citations) {
-        Some(block) => format!("{block}\n\n{prompt}"),
-        None => prompt.to_string(),
+pub(super) fn with_repository_context(
+    prompt: &str,
+    citations: &[String],
+    diagnostics: &[String],
+) -> String {
+    let mut prefix = Vec::new();
+    if let Some(block) = repository_context_block(citations) {
+        prefix.push(block);
+    }
+    if !diagnostics.is_empty() {
+        prefix.push(format!(
+            "Repository diagnostics:\n{}",
+            diagnostics.join("\n")
+        ));
+    }
+    if prefix.is_empty() {
+        prompt.to_string()
+    } else {
+        format!("{}\n\n{prompt}", prefix.join("\n\n"))
     }
 }
