@@ -47,6 +47,30 @@ impl ContextBuilder {
                     "(repository graph unavailable: {e} — treat every structural claim as interpretation)"
                 )],
             };
+        let repository_diagnostics =
+            match crate::intelligence::semantic::resolve_repository(&self.workspace_root) {
+                Ok(index) => vec![
+                    format!(
+                        "repository semantic index: {:.1}% import resolution coverage",
+                        index.resolution_coverage()
+                    ),
+                    format!(
+                        "repository semantic index: {} parsed files, {} partial files, {} failed files, {} unsupported files",
+                        index.stats.files_parsed,
+                        index.stats.files_partial,
+                        index.stats.files_failed,
+                        index.stats.files_unsupported
+                    ),
+                    format!(
+                        "repository semantic index: {} resolved references, {} unresolved imports",
+                        index.stats.references_resolved,
+                        index.stats.imports_unresolved
+                    ),
+                ],
+                Err(e) => vec![format!(
+                    "repository diagnostics unavailable: {e}"
+                )],
+            };
 
         Ok(AgentContext {
             workspace_root: self.workspace_root.to_string_lossy().to_string(),
@@ -59,6 +83,7 @@ impl ContextBuilder {
             git_status,
             errors: Vec::new(),
             navigation_citations,
+            repository_diagnostics,
         })
     }
 

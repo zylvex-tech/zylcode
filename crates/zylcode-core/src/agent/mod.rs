@@ -136,6 +136,8 @@ pub struct SessionContext {
     /// fabricated empty block.
     #[serde(default)]
     pub navigation_citations: Vec<String>,
+    #[serde(default)]
+    pub repository_diagnostics: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -270,6 +272,7 @@ impl AgentLoop {
                 verification_status: None,
                 pending_tool_call: None,
                 navigation_citations: Vec::new(),
+                repository_diagnostics: Vec::new(),
             },
             created_at: chrono::Utc::now(),
             updated_at: chrono::Utc::now(),
@@ -744,6 +747,7 @@ impl AgentLoop {
         // actually receives. Replacing rather than appending keeps a re-gather
         // from stacking stale evidence for an older goal.
         self.session.context.navigation_citations = context.navigation_citations.clone();
+        self.session.context.repository_diagnostics = context.repository_diagnostics.clone();
 
         // Add context to session messages as system message
         let mut context_str = format!(
@@ -753,6 +757,12 @@ impl AgentLoop {
             context.relevant_files,
             context.git_status
         );
+        if !context.repository_diagnostics.is_empty() {
+            context_str.push_str(&format!(
+                "\n\nRepository diagnostics:\n{}\n",
+                context.repository_diagnostics.join("\n")
+            ));
+        }
 
         // Repository-graph evidence, kept separate from the ranked file list
         // because the two carry different weight: the list is retrieval, these
@@ -1585,7 +1595,11 @@ present an inference as a graph fact.",
     /// invisible to the model.
     fn provider_request(&self, prompt: &str) -> ProviderRequest {
         ProviderRequest {
-            prompt: with_repository_context(prompt, &self.session.context.navigation_citations),
+            prompt: with_repository_context(
+                prompt,
+                &self.session.context.navigation_citations,
+                &self.session.context.repository_diagnostics,
+            ),
             system: BASE_SYSTEM_PROMPT.to_string(),
         }
     }
@@ -2291,6 +2305,7 @@ mod tests {
             verification_status: None,
             pending_tool_call: None,
             navigation_citations: citations.clone(),
+            repository_diagnostics: Vec::new(),
         };
 
         let json = serde_json::to_string(&ctx).expect("serialises");

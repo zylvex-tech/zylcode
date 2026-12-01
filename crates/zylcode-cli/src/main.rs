@@ -52,6 +52,9 @@ enum Commands {
     /// points, git history).
     RepoContext { task: Vec<String> },
 
+    /// Repository navigation and reasoning commands.
+    Repo(RepoArgs),
+
     /// Find symbols by name in the indexed repository, including TypeScript
     /// and JavaScript. This is the product surface the symbol pipeline feeds;
     /// `typescript_symbol_index` is only a capability because this command
@@ -678,6 +681,23 @@ struct ImpactArgs {
     json: bool,
 }
 
+#[derive(Args, Debug)]
+struct RepoArgs {
+    #[command(subcommand)]
+    command: RepoCommands,
+}
+
+#[derive(Subcommand, Debug)]
+enum RepoCommands {
+    /// Retrieve ranked repository context for a task.
+    Context {
+        /// Task description.
+        task: Vec<String>,
+    },
+    /// Analyze impact from a file or symbol.
+    Impact(ImpactArgs),
+}
+
 /// `zylcode impact --file <path>` / `--symbol <name>` — Phase 2B impact report.
 ///
 /// Exit 1 when the change is not indexed, because an empty report and a report
@@ -694,8 +714,7 @@ fn handle_impact(workspace: &str, args: ImpactArgs) -> Result<()> {
     let root = std::path::Path::new(workspace)
         .canonicalize()
         .map_err(|e| anyhow::anyhow!("cannot resolve workspace '{}': {e}", workspace))?;
-    let query = zylcode_core::intelligence::persisted::PersistedIndex::new(&root).build()?;
-    let report = impact::analyze(&query, &change, args.depth);
+    let report = impact::analyze_repository(&root, &change, args.depth);
 
     if args.json {
         println!("{}", serde_json::to_string_pretty(&report)?);
@@ -830,6 +849,10 @@ async fn main() -> Result<()> {
         Commands::AiInput(args) => handle_ai_input(&engine, args).await,
         Commands::ComputerUse(args) => handle_computer_use(&engine, args).await,
         Commands::RepoContext { task } => handle_repo_context(&cli.workspace, &task),
+        Commands::Repo(args) => match args.command {
+            RepoCommands::Context { task } => handle_repo_context(&cli.workspace, &task),
+            RepoCommands::Impact(args) => handle_impact(&cli.workspace, args),
+        },
         Commands::RepoSymbols { name } => handle_repo_symbols(&cli.workspace, &name),
         Commands::TrustScan { path } => handle_trust_scan(&path),
         Commands::Impact(args) => handle_impact(&cli.workspace, args),

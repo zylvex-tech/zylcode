@@ -150,3 +150,12 @@ fn passing_both_targets_is_refused() {
     assert!(!status.success());
     assert!(stderr.contains("exactly one"), "{stderr}");
 }
+
+#[test]
+fn repo_impact_alias_uses_the_same_report() {
+    let repo = fixture();
+    let (status, stdout, stderr) = run(repo.path(), &["repo", "impact", "--file", "src/util.ts"]);
+    assert!(status.success(), "repo impact failed: {stderr}\n{stdout}");
+    assert!(stdout.contains("src/widget.ts"), "{stdout}");
+    assert!(stdout.contains("src/app.ts"), "{stdout}");
+}

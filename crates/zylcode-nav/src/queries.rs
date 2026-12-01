@@ -1351,8 +1351,11 @@ pub fn symbol_impact(index: &RepoIndex, query: &ImpactQuery) -> (ImpactReport, O
             if !visited.insert(importer.clone()) {
                 continue;
             }
-            transitive.push((importer.clone(), file.clone(), d + 1));
-            frontier.push_back((importer.clone(), d + 1));
+            let next_depth = d + 1;
+            if next_depth <= depth {
+                transitive.push((importer.clone(), file.clone(), next_depth));
+                frontier.push_back((importer.clone(), next_depth));
+            }
         }
     }
     transitive.sort();
@@ -1531,8 +1534,11 @@ pub fn file_impact(index: &RepoIndex, file: &str, depth: usize, limit: usize) ->
             if !visited.insert(next.clone()) {
                 continue;
             }
-            hops.push((next.clone(), cur.clone(), d + 1));
-            frontier.push_back((next.clone(), d + 1));
+            let next_depth = d + 1;
+            if next_depth <= depth {
+                hops.push((next.clone(), cur.clone(), next_depth));
+                frontier.push_back((next.clone(), next_depth));
+            }
         }
     }
     hops.sort();

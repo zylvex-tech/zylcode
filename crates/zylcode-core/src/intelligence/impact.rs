@@ -369,6 +369,163 @@ pub fn analyze(query: &RepoQuery, change: &ChangeSpec, max_depth: u8) -> ImpactR
     report
 }
 
+/// Analyze impact through the repository-wide semantic navigation engine.
+///
+/// This is the product implementation used by the CLI and Agent surfaces:
+/// `zylcode-nav` resolves imports, references, callers and callees from the
+/// grammar. The legacy text-based `analyze` helper remains available for
+/// fixture/test callers that only have a `RepoQuery`.
+pub fn analyze_repository(root: &Path, change: &ChangeSpec, max_depth: u8) -> ImpactReport {
+    use zylcode_nav::{
+        queries::{ImpactQuery, SymbolSelector},
+        ImpactClass, ImpactTargetKind,
+    };
+
+    let nav_result = zylcode_nav::query_repository(root, |index| match change {
+        ChangeSpec::File(path) => {
+            let report = zylcode_nav::queries::file_impact(
+                index,
+                &normalize(path.trim_start_matches("./")),
+                max_depth as usize,
+                500,
+            );
+            Ok(report)
+        }
+        ChangeSpec::Symbol(name) => {
+            let (report, _) = zylcode_nav::queries::symbol_impact(
+                index,
+                &ImpactQuery {
+                    target: SymbolSelector::Name {
+                        name: name.clone(),
+                        file: None,
+                    },
+                    depth: Some(max_depth as usize),
+                    limit: 500,
+                },
+            );
+            Ok(report)
+        }
+    });
+
+    let nav = match nav_result {
+        Ok(nav) => nav,
+        Err(error) => {
+            return ImpactReport {
+                change: change.describe(),
+                directly_affected: Vec::new(),
+                transitively_affected: Vec::new(),
+                tests_at_risk: Vec::new(),
+                unknowns: vec![format!(
+                    "repository could not be indexed for semantic impact: {error}"
+                )],
+                confidence: "Low".into(),
+                confidence_reason: "semantic repository graph unavailable".into(),
+            };
+        }
+    };
+
+    let mut report = ImpactReport {
+        change: change.describe(),
+        directly_affected: match (change, nav.unresolved_subject.as_ref()) {
+            (ChangeSpec::File(path), None) => vec![Impact {
+                subject: normalize(path.trim_start_matches("./")),
+                relation: Relation::Named,
+                depth: 0,
+                reason: "named by the change".into(),
+            }],
+            _ => Vec::new(),
+        },
+        transitively_affected: Vec::new(),
+        tests_at_risk: Vec::new(),
+        unknowns: Vec::new(),
+        confidence: if nav.unresolved_count > 0 {
+            "Medium"
+        } else {
+            "High"
+        }
+        .into(),
+        confidence_reason: format!(
+            "semantic navigation resolved {} direct, {} transitive and {} unresolved relationships",
+            nav.direct_count, nav.transitive_count, nav.unresolved_count
+        ),
+    };
+
+    for item in nav.items {
+        let relation = match item.target_kind {
+            ImpactTargetKind::File => Relation::Imports,
+            ImpactTargetKind::Symbol => Relation::Imports,
+            ImpactTargetKind::Package => Relation::Imports,
+        };
+        let impact = Impact {
+            subject: item.id.clone(),
+            relation,
+            depth: if item.class == ImpactClass::DirectDependent {
+                1
+            } else {
+                2
+            },
+            reason: format!(
+                "{} ({:?}, {:?})",
+                item.label,
+                item.evidence,
+                item.via.join(" <- ")
+            ),
+        };
+        match item.class {
+            ImpactClass::DirectDependent => report.directly_affected.push(impact),
+            ImpactClass::TransitiveDependent => report.transitively_affected.push(impact),
+            ImpactClass::PossibleTextualReference | ImpactClass::Unresolved => {
+                report
+                    .unknowns
+                    .push(format!("{} — {}", item.label, item.via.join("; ")));
+            }
+        }
+
+        if matches!(item.target_kind, ImpactTargetKind::File)
+            && (item.id.contains(".test.")
+                || item.id.contains("_test.")
+                || item.id.contains("/test/")
+                || item.id.contains("/tests/")
+                || item.id.contains(".spec.")
+                || item.id.contains("/test"))
+        {
+            let test_impact = Impact {
+                subject: item.id.clone(),
+                relation: Relation::TestedBy,
+                depth: if item.class == ImpactClass::DirectDependent {
+                    1
+                } else {
+                    2
+                },
+                reason: format!("test file relates to the change: {}", item.label),
+            };
+            if !report
+                .tests_at_risk
+                .iter()
+                .any(|existing| existing.subject == test_impact.subject)
+            {
+                report.tests_at_risk.push(test_impact);
+            }
+        }
+    }
+
+    if let Some(unresolved) = nav.unresolved_subject {
+        report
+            .unknowns
+            .push(format!("subject was not resolved: {unresolved}"));
+    }
+    report
+        .unknowns
+        .push("call graph is not resolved; callers of a changed function are not listed".into());
+    report
+        .unknowns
+        .push("dynamic imports and unresolved textual references are not asserted".into());
+    report.unknowns.push(format!(
+        "semantic traversal is bounded at depth {max_depth}"
+    ));
+    report
+}
+
 // ---------------------------------------------------------------------------
 // Extraction and resolution
 // ---------------------------------------------------------------------------

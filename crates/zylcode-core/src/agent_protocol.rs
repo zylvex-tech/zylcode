@@ -77,6 +77,9 @@ pub struct AgentContext {
     /// list, because an empty list reads to a model as "no relationships".
     #[serde(default)]
     pub navigation_citations: Vec<String>,
+    /// Repository index health facts: coverage, parse failures and unresolved imports.
+    #[serde(default)]
+    pub repository_diagnostics: Vec<String>,
 }
 
 /// Result of tool execution returned to model
