@@ -25,8 +25,16 @@ git stash push -u -m "pre-reconnect-2026-10-09"
 If the stash is not desired, create a temporary archive instead:
 
 ```powershell
-mkdir .\reconnect-backup
-Copy-Item -Recurse -Force .\* .\reconnect-backup\
+# Store backups OUTSIDE the repository.
+$backupRoot = Join-Path $env:USERPROFILE "zylcode-reconnect-backups"
+New-Item -ItemType Directory -Path $backupRoot -Force | Out-Null
+
+# Inspect the source and destination before copying.
+Write-Host "Repository: $(Get-Location)"
+Write-Host "Backup destination: $backupRoot"
+
+# Copy only after confirming the backup destination is outside the repository.
+# Preserve Git history separately; this file copy is not a Git backup.
 ```
 
 **Important:** do not delete, reset, or force-clean the working tree without explicit owner approval.
